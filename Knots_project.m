@@ -5,7 +5,7 @@
 knot_test = [1 9 2 8; 3 10 4 11; 5 3 6 2; 7 1 8 12; 9 4 10 5; 11 7 12 6];
 Link_test = [1 4 2 3 ; 4 1 3 2 ];
 
-w = FindingWrithe(Link_test)
+w = FindingWrithe(knot_test)
 L = FindingLinking(Link_test)
 
 %this finds the knot writhe
@@ -88,8 +88,30 @@ end
 
 
 %this finds the knot KauffmanBracket 
+%thanks Jon
+% I assumed below this outputs a row vector of coefficients (including any 
+% zero coefficients) and then the
+%exponent of the first coefficient, no worries if you do it in another way
+%I can just alter my code so it works, just let me know.
 function bracket = KauffmanBracket(knot)
-    
+end
+
+
+
+
+
+function Jones = JonesPolynomial(knot)
+    [c,e0] = KauffmanBracket(knot);
+    % Inputs: c, e0 from bracket function
+    w = FindingWrithe(knot);
+    c = c*(-1)^w;                  %(-A^3)^(-w) = (-1)^w*A^(-3w)
+    Aexp = e0-3*w+(0:numel(c)-1);   %A exponents of f(A)
+    tExp = -Aexp/4;                   %A = t^(-1/4) for jones
+    [tExp, i] = sort(tExp);
+    c = c(i);
+
+    syms t
+    V=sum(c.*t.^tExp)  % the Jones polynomial V(t)
 end
 
 
