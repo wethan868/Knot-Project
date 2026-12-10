@@ -4,10 +4,11 @@
 % each crossing in form i j k l (so the code makes sense)
 knot_test = [1 9 2 8; 3 10 4 11; 5 3 6 2; 7 1 8 12; 9 4 10 5; 11 7 12 6];
 Link_test = [1 4 2 3 ; 4 1 3 2 ];
-
+tre = [1 4 2 5; 3 6 4 1; 5 2 6 3];
+JonesPolynomial(tre)
 w = FindingWrithe(knot_test)
 L = FindingLinking(Link_test)
-
+J = JonesPolynomial(knot_test)
 %this finds the knot writhe
 function writhe = FindingWrithe(knot)
 n = size(knot, 1);      %crossings 
@@ -88,30 +89,62 @@ end
 
 
 %this finds the knot KauffmanBracket 
-%thanks Jon
-% I assumed below this outputs a row vector of coefficients (including any 
-% zero coefficients) and then the
-%exponent of the first coefficient, no worries if you do it in another way
-%I can just alter my code so it works, just let me know.
-function bracket = KauffmanBracket(knot)
+
+function K = KauffmanBracket(pd)
+% pd: n-by-4 matrix, one row [a b c d] per crossing
+syms A
+
+L = -A^2 - A^-2;  % the value of one closed loop in the Kauffman bracket
+n = size(pd, 1);  %the number of crossings
+m = max(pd(:));   %the number of arcs
+K = 0;
+
+for k = 0:2^n - 1  %2^n possible ways of smoothing, this runs through them all
+    s = double(bitget(k, 1:n));   % 0 = A-smoothing, 1 = B-smoothing (a^-1)
+    % above bitget reads the binary digits of k, giving a vector of n zeros
+    % and 1s. s(i)==0 means A-smoothing of crossing i 
+    from = []; %empty lists, each smoothing will add arcs to a graph whose nodes are arc labels
+    to = [];
+    for i = 1:n         %loops over crossing and reads the four labels of crossing i 
+        a = pd(i,1);   
+        b = pd(i,2);
+        cc = pd(i,3);
+        d = pd(i,4);
+
+        if s(i) == 0  %for A smoothing the strands are rejoined as a with b and cc with d
+            %this appends the pairs (a,b) and (c,e) to the edge list
+            from = [from a cc];
+            to = [to b d];
+        else   %for B smoothing the strands are rejoined as a with e and b with c so this appends
+            % (a,e) and (b,c)
+            from = [from a b];
+            to = [to d cc];
+        end
+    end
+    % reading below from inside out, first building a graph with m nodes
+    % (one per arc label) and an edge between each from(j) and to(j). I had
+    % to include the [] so there were no edge weights. Then Conncomp labels
+    % each node with the number of its connected group and max is the
+    % number of groups which is the same as the number of closed loops.
+    loops = max(conncomp(graph(from, to, [], m)));
+    nA = sum(s == 0);  % how many crossings got the A and B smoothing
+    nB = n - nA;
+    K = K + A^(nA - nB) * L^(loops - 1);   %Adds this states contribution. 
+end
+
+K = expand(K); % multiplies everything out into a clean polynomial in A
+
 end
 
 
 
-
-
-function Jones = JonesPolynomial(knot)
-    [c,e0] = KauffmanBracket(knot);
-    % Inputs: c, e0 from bracket function
-    w = FindingWrithe(knot);
-    c = c*(-1)^w;                  %(-A^3)^(-w) = (-1)^w*A^(-3w)
-    Aexp = e0-3*w+(0:numel(c)-1);   %A exponents of f(A)
-    tExp = -Aexp/4;                   %A = t^(-1/4) for jones
-    [tExp, i] = sort(tExp);
-    c = c(i);
-
-    syms t
-    V=sum(c.*t.^tExp)  % the Jones polynomial V(t)
+function V = JonesPolynomial(pd)
+syms A
+syms t positive            %something kept breaking but making this positive fixed it
+K = KauffmanBracket(pd);   %finds the bracket
+w = FindingWrithe(pd);     %finds the writhe
+f = (-1)^w * A^(-3*w) * K;       % (-A^3)^(-w) * <D>
+V = expand(subs(f, A, t^(-1/4)));  %substitutes everything in
 end
 
 
