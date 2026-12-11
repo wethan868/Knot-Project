@@ -185,7 +185,7 @@ end
 
 
 
-function V = BraidJonesPolynomial(pd)
+function V = BraidJonesPolynomial(PD,signs)
 syms A
 syms t positive           
 K = KauffmanBracket(pd);   
