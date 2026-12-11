@@ -188,7 +188,7 @@ end
 function V = BraidJonesPolynomial(PD,signs)
 syms A
 syms t positive           
-K = KauffmanBracket(pd);   
+K = KauffmanBracket(PD);   
 w = sum(signs);
 f = (-1)^w * A^(-3*w) * K;
 V = expand(subs(f, A, t^(-1/4)));
