@@ -1,4 +1,4 @@
-% doc with potential adjustments
+% google doc talking about writhe code
 % [!!!] https://docs.google.com/document/d/1MyAzOc6Use08UfpXmJgkG6nfZuziQvPfwsP_X2A9BIE/edit?tab=t.0
 
 % Planar diagrams - representing knots in a computer 
