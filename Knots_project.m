@@ -3,7 +3,7 @@
 
 %-----------------------------------------------------------------------------------------
 
-%% testing braid-generated knots and links
+%% testing braid-generated knots and links (success, outputs have been added to a table in project document.)
 
 % unknot
 [PD,signs] = TorusKnot(2,1);
