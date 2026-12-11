@@ -166,16 +166,16 @@ end
 used = false(1,p);
 for g = word
     i = abs(g);
-    used(i:i+1)-true;
+    used(i:i+1)=true;
 end
 
 if ~all(used)
-    error('Components without crossings aren't currently supported')
+    error('Components without crossings arent currently supported')
 end
 
 % first, construct the open braid
 
-PD = zeros(n,4)
+PD = zeros(n,4);
 active = 1:p;
 nextLabel = p+1;
 successor = zeros(1,p+2*n);
@@ -192,13 +192,13 @@ for r = 1:n
     d = nextLabel+1;
     % construct crossing in pd notation
     if g>0
-        PD(R,:) = [a c d b];
+        PD(r,:) = [a c d b];
     else
         PD(r,:) = [b a c d];
     end
     % record the orientation along each strand
     successor(a) = d;
-    successor(b) - c;
+    successor(b) = c;
     % update the active edges
     active(i:i+1)=[c d];
     nextLabel = nextLabel + 2;
