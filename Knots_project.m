@@ -1,38 +1,6 @@
 % google doc talking about writhe code
 % [!!!] https://docs.google.com/document/d/1MyAzOc6Use08UfpXmJgkG6nfZuziQvPfwsP_X2A9BIE/edit?tab=t.0
 
-
-%-----------------------------------------------------------------------------------------
-
-%% testing braid-generated knots and links
-
-% Unknot
-[PD,signs] = TorusKnot(2,1);
-J_unknot = BraidJonesPolynomial(PD,signs)
-
-% Hopf link
-[PD,signs] = TorusKnot(2,2);
-J_hopf = BraidJonesPolynomial(PD,signs)
-
-% Trefoil
-[PD,signs] = TorusKnot(2,3);
-J_trefoil = BraidJonesPolynomial(PD,signs)
-
-% Alternative representation of the trefoil
-[PD,signs] = TorusKnot(3,2);
-J_trefoil_alt = BraidJonesPolynomial(PD,signs)
-
-% Figure-eight knot
-[PD,signs] = WeavingKnot(3,2);
-J_figureeight = BraidJonesPolynomial(PD,signs)
-
-% Cinquefoil
-[PD,signs] = TorusKnot(2,5);
-J_cinquefoil = BraidJonesPolynomial(PD,signs)
-
-%-----------------------------------------------------------------------------------------
-
-
 % Planar diagrams - representing knots in a computer 
 % Want in the form [  ;   ;   ;   ;   ;   ] with each section a crossing for the
 % knot
