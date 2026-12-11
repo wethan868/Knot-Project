@@ -1,6 +1,38 @@
 % google doc talking about writhe code
 % [!!!] https://docs.google.com/document/d/1MyAzOc6Use08UfpXmJgkG6nfZuziQvPfwsP_X2A9BIE/edit?tab=t.0
 
+
+%-----------------------------------------------------------------------------------------
+
+%% testing braid-generated knots and links
+
+% Unknot
+[PD,signs] = TorusKnot(2,1);
+J_unknot = BraidJonesPolynomial(PD,signs)
+
+% Hopf link
+[PD,signs] = TorusKnot(2,2);
+J_hopf = BraidJonesPolynomial(PD,signs)
+
+% Trefoil
+[PD,signs] = TorusKnot(2,3);
+J_trefoil = BraidJonesPolynomial(PD,signs)
+
+% Alternative representation of the trefoil
+[PD,signs] = TorusKnot(3,2);
+J_trefoil_alt = BraidJonesPolynomial(PD,signs)
+
+% Figure-eight knot
+[PD,signs] = WeavingKnot(3,2);
+J_figureeight = BraidJonesPolynomial(PD,signs)
+
+% Cinquefoil
+[PD,signs] = TorusKnot(2,5);
+J_cinquefoil = BraidJonesPolynomial(PD,signs)
+
+%-----------------------------------------------------------------------------------------
+
+
 % Planar diagrams - representing knots in a computer 
 % Want in the form [  ;   ;   ;   ;   ;   ] with each section a crossing for the
 % knot
@@ -148,6 +180,18 @@ K = KauffmanBracket(pd);   %finds the bracket
 w = FindingWrithe(pd);     %finds the writhe
 f = (-1)^w * A^(-3*w) * K;       % (-A^3)^(-w) * <D>
 V = expand(subs(f, A, t^(-1/4)));  %substitutes everything in
+end
+
+
+
+
+function V = BraidJonesPolynomial(pd)
+syms A
+syms t positive           
+K = KauffmanBracket(pd);   
+w = sum(signs);
+f = (-1)^w * A^(-3*w) * K;
+V = expand(subs(f, A, t^(-1/4)));
 end
 
 
