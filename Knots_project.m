@@ -148,4 +148,99 @@ V = expand(subs(f, A, t^(-1/4)));  %substitutes everything in
 end
 
 
-%braid into a planar diagram?
+
+
+function [PD,signs] = BraidToPD(p,word)
+% convert the closure of a braid on p strands into pd notation
+% word is a vector of signed braid generators
+n = length(word);
+% check generators are valid
+if p<2 || p~=floor(p) || any(word==0) || any(abs(word)>=p) || any(word~=floor(word))
+    error('Invalid braid representation.');
+end
+
+% check for strands that never participate in a crossing
+used = false(1,p);
+for g = word
+    i = abs(g);
+    used(i:i+1)-true;
+end
+
+if ~all(used)
+    error('Components without crossings aren't currently supported')
+end
+
+% first, construct the open braid
+
+PD = zeros(n,4)
+active = 1:p;
+nextLabel = p+1;
+successor = zeros(1,p+2*n);
+signs = sign(word);
+
+for r = 1:n
+    g = word(r);
+    i = abs(g);
+    % inc. edge labels
+    a = active(i);
+    b = active(i+1);
+    % outc. edge labels
+    c = nextLabel;
+    d = nextLabel+1;
+    % construct crossing in pd notation
+    if g>0
+        PD(R,:) = [a c d b];
+    else
+        PD(r,:) = [b a c d];
+    end
+    % record the orientation along each strand
+    successor(a) = d;
+    successor(b) - c;
+    % update the active edges
+    active(i:i+1)=[c d];
+    nextLabel = nextLabel + 2;
+end
+
+% now close the braid
+
+% identify each final edge with the corresponding initial edge
+representative = 1:p+2*n;
+representative(active) = 1:p;
+PD = representative(PD);
+% update the successor relation after closing the braid
+closedSuccessor = zeros(1,p+2*n);
+
+for e = find(successor ~= 0)
+    u = representative(e);
+    v = representative(successor(e));
+    closedSuccessor(u) = v;
+end
+
+% now need to renumber edges along the oriented components
+
+labels = unique(PD(:));
+newLabel = zeros(1,p+2*n);
+counter = 1;
+for start = labels.'
+    if newLabel(start) == 0
+        current = start;
+        while newLabel(current) == 0
+            newLabel(current) = counter;
+            counter = counter+1;
+            current = closedSuccessor(current);
+        end
+    end
+end
+
+PD = newLabel(PD);
+
+end
+
+
+    
+
+
+
+
+
+
