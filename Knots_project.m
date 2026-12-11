@@ -239,7 +239,24 @@ PD = newLabel(PD);
 
 end
 
+% torus knots
 
+function [PD, signs] = TorusKnot(p,q)
+word = repmat(1:p-1,1,q);
+[PD,signs] = BraidToPD(p,word);
+
+end
+
+% weaving knots
+
+function [PD, signs] = WeavingKnot(p,q)
+
+base = 1:p-1;
+base(2:2:end) = -base(2:2:end);
+word = repmat(base,1,q);
+[PD,signs] = BraidToPD(p,word);
+
+end
     
 
 
