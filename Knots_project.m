@@ -36,6 +36,8 @@ J_cinquefoil = BraidJonesPolynomial(PD,signs)
 % knot
 % each crossing in form i j k l (so the code makes sense)
 knot_test = [1 9 2 8; 3 10 4 11; 5 3 6 2; 7 1 8 12; 9 4 10 5; 11 7 12 6];
+% example above is the PD representation of the miller institute knot the from knot atlas:
+% https://katlas.org/wiki/Planar_Diagrams
 Link_test = [1 4 2 3 ; 4 1 3 2 ];
 tre = [1 4 2 5; 3 6 4 1; 5 2 6 3];
 JonesPolynomial(tre)
