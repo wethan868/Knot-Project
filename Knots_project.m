@@ -44,20 +44,38 @@ JonesPolynomial(tre)
 w = FindingWrithe(knot_test)
 L = FindingLinking(Link_test)
 J = JonesPolynomial(knot_test)
+Writhe_for_hopf = FindingWrithe([4 1 3 2; 2 3 1 4])
 %this finds the knot writhe
 function writhe = FindingWrithe(knot)
-n = size(knot, 1);      %crossings 
-N = 2 * n;              %edge labels (oriented so must visit each crossing twice)
+n = size(knot, 1);
+
+% group edges into components (under-strand 1-3, over-strand 2-4)
+G = graph([knot(:,1); knot(:,2)], [knot(:,3); knot(:,4)]);
+comp = conncomp(G);  
+% finds the connected pieces of the graph, comp(e) is the component number
+% of edge label e, so edges with the same number are on the same link
+% component. 
+
 writhe = 0;
 for i = 1:n
     j = knot(i,2);
     l = knot(i,4);
-    if mod(j - l, N) == 1        %over-strand goes l to j cyclically
+    if nextEdge(l, comp) == j        % over-strand goes l to j so +1
         writhe = writhe + 1;
-    elseif mod(l - j, N) == 1    %over-strand goes j to l cyclically
+    elseif nextEdge(j, comp) == l    % over-strand goes j to l so -1
         writhe = writhe - 1;
     end
 end
+end
+
+function s = nextEdge(e, comp) % finds which label comes after e as you 
+% travel along its component
+members = find(comp == comp(e));         % all edges in e's component, sorted
+s = members(mod(find(members == e), numel(members)) + 1);
+% finds position of e in the list, moves forward one place but wraps if e
+% is the last one, +1 converts this to valid index so the last edge wraps
+% to position 1 and every other edge to next position. members looks up the
+% label at that position 
 end
 
 function L = FindingLinking(PD)
@@ -302,9 +320,3 @@ word = repmat(base,1,q);
 
 end
     
-
-
-
-
-
-
