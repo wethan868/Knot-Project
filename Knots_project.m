@@ -1,29 +1,28 @@
-
 %% testing braid-generated knots and links (success, outputs have been added to a table in project document.)
 
 % unknot
 [PD,signs] = TorusKnot(2,1);
-J_unknot = BraidJonesPolynomial(PD,signs)
+J_unknot = JonesPolynomial(PD,signs)
 
 % hopf link
 [PD,signs] = TorusKnot(2,2);
-J_hopf = BraidJonesPolynomial(PD,signs)
+J_hopf = JonesPolynomial(PD,signs)
 
 % trefoil
 [PD,signs] = TorusKnot(2,3);
-J_trefoil = BraidJonesPolynomial(PD,signs)
+J_trefoil = JonesPolynomial(PD,signs)
 
 % alt representation of the trefoil
 [PD,signs] = TorusKnot(3,2);
-J_trefoil_alt = BraidJonesPolynomial(PD,signs)
+J_trefoil_alt = JonesPolynomial(PD,signs)
 
 % figure-eight
 [PD,signs] = WeavingKnot(3,2);
-J_figureeight = BraidJonesPolynomial(PD,signs)
+J_figureeight = JonesPolynomial(PD,signs)
 
 % cinquefoil
 [PD,signs] = TorusKnot(2,5);
-J_cinquefoil = BraidJonesPolynomial(PD,signs)
+J_cinquefoil = JonesPolynomial(PD,signs)
 
 %-----------------------------------------------------------------------------------------
 
@@ -76,11 +75,24 @@ for i = 1:n
             writhe = writhe + 1;
         elseif d == -1 || d == m-1       % j -> l means -1
             writhe = writhe - 1;
+        else
+            error('Crossing %d: invalid cyclic edge numbering.',i);
         end
     else
         % 2-edge component, get its direction from another crossing
         % where it is the under-strand (col 1 -> col 3)
         k = find(comp(knot(:,1)) == comp(j) & (1:n)' ~= i, 1);
+
+        % check the current crossing if no other under-crossing is found
+        if isempty(k) && comp(knot(i,1)) == comp(j) && j ~= l
+            k = i;
+        end
+
+        % pd representation may not contain enough orientation info
+        if isempty(k)
+            error('Crossing %d: cannot determine orientation from PD notation.', i);
+        end
+
         if knot(k,3) == l                % over-strand goes l -> j
             writhe = writhe + 1;
         else                             % over-strand goes j -> l
@@ -208,27 +220,27 @@ end
 
 
 
-function V = JonesPolynomial(pd)
+function V = JonesPolynomial(PD,signs)
 syms A
-syms t positive            %something kept breaking but making this positive fixed it
-K = KauffmanBracket(pd);   %finds the bracket
-w = FindingWrithe(pd);     %finds the writhe
-f = (-1)^w * A^(-3*w) * K;       % (-A^3)^(-w) * <D>
-V = expand(subs(f, A, t^(-1/4)));  %substitutes everything in
+syms t positive
+
+% compute writhe from pd or use the supplied crossing signs
+
+if nargin < 2
+    w = FindingWrithe(PD);
+else
+    if numel(signs) ~= size(PD,1) || any(~ismember(signs(:),[-1 1]))
+        error('Invalid crossing signs.');
+    end
+
+    w = sum(signs(:));
 end
 
-
-
-
-function V = BraidJonesPolynomial(PD,signs)
-syms A
-syms t positive           
 K = KauffmanBracket(PD);   
-w = sum(signs);
 f = (-1)^w * A^(-3*w) * K;
 V = expand(subs(f, A, t^(-1/4)));
-end
 
+end
 
 
 
