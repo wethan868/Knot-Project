@@ -35,6 +35,9 @@ J_cinquefoil = BraidJonesPolynomial(PD,signs)
 % Want in the form [  ;   ;   ;   ;   ;   ] with each section a crossing for the
 % knot
 % each crossing in form i j k l (so the code makes sense)
+
+% Testing knots and links, finding the Jones polynomial and more. 
+
 knot_test = [1 9 2 8; 3 10 4 11; 5 3 6 2; 7 1 8 12; 9 4 10 5; 11 7 12 6];
 % example above is the PD representation of the miller institute knot the from knot atlas:
 % https://katlas.org/wiki/Planar_Diagrams
@@ -43,40 +46,57 @@ tre = [1 4 2 5; 3 6 4 1; 5 2 6 3];
 JonesPolynomial(tre)
 w = FindingWrithe(knot_test)
 L = FindingLinking(Link_test)
-J = JonesPolynomial(knot_test)
-Writhe_for_hopf = FindingWrithe([4 1 3 2; 2 3 1 4])
+J1 = JonesPolynomial(knot_test)
+J2 = JonesPolynomial(Link_test)
+
+
+
+
 %this finds the knot writhe
 function writhe = FindingWrithe(knot)
 n = size(knot, 1);
 
 % group edges into components (under-strand 1-3, over-strand 2-4)
 G = graph([knot(:,1); knot(:,2)], [knot(:,3); knot(:,4)]);
-comp = conncomp(G);  
+comp = conncomp(G)';  
 % finds the connected pieces of the graph, comp(e) is the component number
 % of edge label e, so edges with the same number are on the same link
 % component. 
 
 writhe = 0;
 for i = 1:n
+    % below are the two overstrand labels at crossing i
     j = knot(i,2);
     l = knot(i,4);
-    if nextEdge(l, comp) == j        % over-strand goes l to j so +1
-        writhe = writhe + 1;
-    elseif nextEdge(j, comp) == l    % over-strand goes j to l so -1
-        writhe = writhe - 1;
+
+    members = find(comp == comp(j)); % sorted list of the labels of edges in 
+    % the same component as j
+    m = numel(members); % number of edges the component has
+
+    if m > 2 % components with more than 2 edges, direction read from label 
+        % order
+        d = find(members == j) - find(members == l);
+        if d == 1 || d == -(m-1)         % l -> j means +1
+            writhe = writhe + 1;
+        elseif d == -1 || d == m-1       % j -> l means -1
+            writhe = writhe - 1;
+        end
+    else
+        % 2-edge component, get its direction from another crossing
+        % where it is the under-strand (col 1 -> col 3)
+        k = find(comp(knot(:,1)) == comp(j) & (1:n)' ~= i, 1);
+        if knot(k,3) == l                % over-strand goes l -> j
+            writhe = writhe + 1;
+        else                             % over-strand goes j -> l
+            writhe = writhe - 1;
+        end
     end
 end
 end
 
-function s = nextEdge(e, comp) % finds which label comes after e as you 
-% travel along its component
-members = find(comp == comp(e));         % all edges in e's component, sorted
-s = members(mod(find(members == e), numel(members)) + 1);
-% finds position of e in the list, moves forward one place but wraps if e
-% is the last one, +1 converts this to valid index so the last edge wraps
-% to position 1 and every other edge to next position. members looks up the
-% label at that position 
-end
+
+
+
 
 function L = FindingLinking(PD)
 % PD: planar diagram representation crossings [i j k l]
@@ -141,8 +161,9 @@ end
 
 
 
-%this finds the knot KauffmanBracket 
 
+
+%this finds the knot KauffmanBracket 
 function K = KauffmanBracket(pd)
 % pd: n-by-4 matrix, one row [a b c d] per crossing
 syms A
