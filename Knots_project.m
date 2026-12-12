@@ -24,6 +24,21 @@ J_figureeight = JonesPolynomial(PD,signs)
 [PD,signs] = TorusKnot(2,5);
 J_cinquefoil = JonesPolynomial(PD,signs)
 
+%% extra tests
+
+% equivalent representations
+assert(isAlways(J_trefoil == J_trefoil_alt));
+assert(isAlways(J_hopf == J2));
+
+% one-crossing writhe tests
+[PD,signs] = BraidToPD(2,1);
+assert(FindingWrithe(PD) == 1);
+
+[PD, signs] = BraidToPD(2,-1);
+assert(FindingWrithe(PD) == -1);
+
+disp('All consistency and regression tests passed.')
+
 %-----------------------------------------------------------------------------------------
 
 % Planar diagrams - representing knots in a computer 
