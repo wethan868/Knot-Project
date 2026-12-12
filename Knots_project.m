@@ -1,7 +1,3 @@
-% google doc talking about writhe code
-% [!!!] https://docs.google.com/document/d/1MyAzOc6Use08UfpXmJgkG6nfZuziQvPfwsP_X2A9BIE/edit?tab=t.0
-
-%-----------------------------------------------------------------------------------------
 
 %% testing braid-generated knots and links (success, outputs have been added to a table in project document.)
 
