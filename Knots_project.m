@@ -207,11 +207,11 @@ for k = 0:2^n - 1  %2^n possible ways of smoothing, this runs through them all
         d = pd(i,4);
 
         if s(i) == 0  %for A smoothing the strands are rejoined as a with b and cc with d
-            %this appends the pairs (a,b) and (c,e) to the edge list
+            %this appends the pairs (a,b) and (c,d) to the edge list
             from = [from a cc];
             to = [to b d];
         else   %for B smoothing the strands are rejoined as a with e and b with c so this appends
-            % (a,e) and (b,c)
+            % (a,d) and (b,c)
             from = [from a b];
             to = [to d cc];
         end
